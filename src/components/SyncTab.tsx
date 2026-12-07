@@ -97,7 +97,7 @@ export function SyncTab() {
     const pair = generateRoomPairing();
     setCodeInput(pair.code);
     setPinInput(pair.pin);
-    showToast(`Vygenerován kód ${pair.code} · PIN ${pair.pin}`, "info");
+    showToast(`Vygenerováno ID profilu ${pair.code} · PIN ${pair.pin}`, "info");
   };
 
   const activeCode = pairing ? pairing.code : codeInput.trim().toUpperCase();
@@ -105,15 +105,15 @@ export function SyncTab() {
 
   const handleCopyPairing = async () => {
     if (!activeCode || !activePin) {
-      showToast("Nejdříve zadejte nebo vygenerujte kód pokoje a PIN", "error");
+      showToast("Nejdříve zadejte nebo vygenerujte ID profilu a PIN", "error");
       return;
     }
     const shareUrl = buildPairingShareUrl(activeCode, activePin);
-    const text = `Moje Finance — Kód pokoje: ${activeCode} | PIN: ${activePin}\n${shareUrl}`;
+    const text = `Moje Finance — ID profilu: ${activeCode} | PIN: ${activePin}\n${shareUrl}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      showToast("Kód, PIN a párovací odkaz zkopírovány", "success");
+      showToast("ID profilu, PIN a odkaz zkopírovány", "success");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       showToast("Kopírování do schránky se nezdařilo", "error");
@@ -122,16 +122,16 @@ export function SyncTab() {
 
   const handleSharePairing = async () => {
     if (!activeCode || activePin.length < 4) {
-      showToast("Zadejte kód pokoje a alespoň 4místný PIN", "error");
+      showToast("Zadejte ID profilu a alespoň 4místný PIN", "error");
       return;
     }
     const shareUrl = buildPairingShareUrl(activeCode, activePin);
-    const shareText = `Moje Finance — Párování zařízení\nKód pokoje: ${activeCode}\nPIN: ${activePin}`;
+    const shareText = `Moje Finance — Synchronizace profilu\nID profilu: ${activeCode}\nPIN: ${activePin}`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
-          title: "Moje Finance — Párování pokoje",
+          title: "Moje Finance — Synchronizace profilu",
           text: shareText,
           url: shareUrl,
         });
@@ -149,7 +149,7 @@ export function SyncTab() {
   const handlePairSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!codeInput.trim() || pinInput.trim().length < 4) {
-      showToast("Zadejte kód pokoje a alespoň 4místný PIN", "error");
+      showToast("Zadejte ID profilu a alespoň 4místný PIN", "error");
       return;
     }
     setBusy(true);
@@ -279,9 +279,9 @@ export function SyncTab() {
               <p className="mt-0.5 text-xs text-slate-600 dark:text-zinc-400">
                 {pairing
                   ? lastSyncedAt
-                    ? `Pokoj ${pairing.code} · Naposledy: ${new Date(lastSyncedAt).toLocaleTimeString("cs-CZ")}`
-                    : `Pokoj ${pairing.code} · Okamžitý přenos mezi iPhonem a iPadem`
-                  : "Data se ukládají do zařízení. Propojte iPhone a iPad pomocí kódu pokoje a PINu níže."}
+                    ? `Profil ${pairing.code} · Naposledy: ${new Date(lastSyncedAt).toLocaleTimeString("cs-CZ")}`
+                    : `Profil ${pairing.code} · Okamžitý přenos mezi iPhonem a iPadem`
+                  : "Data se ukládají do zařízení. Zadejte stejné ID profilu a PIN na iPhonu i iPadu pro synchronizaci financí."}
               </p>
             </div>
           </div>
@@ -308,13 +308,13 @@ export function SyncTab() {
         )}
       </section>
 
-      {/* Incoming Pairing Link Banner (when opened on iPad via ?room=...&pin=...) */}
+      {/* Incoming Pairing Link Banner (when opened on iPad via ?profile=...&pin=...) */}
       {pendingInvite && !pairing && (
         <section className="rounded-[22px] border border-blue-500/30 bg-blue-50/90 p-4 shadow-sm dark:border-blue-500/30 dark:bg-blue-950/35">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#007AFF] dark:text-[#0A84FF]">
               <Link2 size={17} />
-              Načten párovací odkaz pro pokoj {pendingInvite.code}
+              Načten synchronizační odkaz pro profil {pendingInvite.code}
             </div>
             <button
               type="button"
@@ -325,29 +325,33 @@ export function SyncTab() {
             </button>
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-zinc-300">
-            Kód pokoje i PIN byly automaticky předvyplněny. Klepněte na tlačítko
+            ID profilu i PIN byly automaticky předvyplněny. Klepněte na tlačítko
             níže pro připojení tohoto zařízení.
           </p>
         </section>
       )}
 
-      {/* Room Code / PIN Pairing Card */}
+      {/* Profile Sync ID / PIN Pairing Card */}
       <section className="rounded-[24px] bg-white p-5 shadow-sm dark:bg-[#1C1C1E]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <KeyRound size={18} className="text-[#007AFF] dark:text-[#0A84FF]" />
             <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white">
-              Párování iPhone & iPad (Kód + PIN)
+              Synchronizace iPhone & iPad (ID profilu + PIN)
             </h3>
           </div>
         </div>
+        <p className="mt-1.5 text-xs text-slate-500 dark:text-zinc-400">
+          Zadejte stejné ID profilu (synchronizační kód) a PIN na iPhonu i iPadu
+          pro společnou synchronizaci vašich financí.
+        </p>
 
         {pairing ? (
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-slate-50 p-3.5 dark:bg-[#2C2C2E]">
                 <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  Kód pokoje
+                  ID profilu
                 </div>
                 <div className="mt-1 font-mono text-lg font-bold tracking-wider text-slate-900 dark:text-white">
                   {pairing.code}
@@ -424,7 +428,7 @@ export function SyncTab() {
                     : "text-slate-500 dark:text-zinc-400"
                 }`}
               >
-                Vytvořit nový pokoj
+                Vytvořit profil
               </button>
               <button
                 type="button"
@@ -441,14 +445,14 @@ export function SyncTab() {
                     : "text-slate-500 dark:text-zinc-400"
                 }`}
               >
-                Připojit se k pokoji
+                Připojit profil
               </button>
             </div>
 
-            {/* Room Code Input with inline Generate Code button */}
+            {/* Profile Sync ID Input with inline Generate Code button */}
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                Kód pokoje
+                ID profilu / Synchronizační kód
               </label>
               <div className="flex gap-2">
                 <input
@@ -462,7 +466,7 @@ export function SyncTab() {
                 <button
                   type="button"
                   onClick={handleGenerateNewCode}
-                  title="Vygenerovat náhodný kód pokoje a PIN"
+                  title="Vygenerovat náhodné ID profilu a PIN"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs font-semibold text-[#007AFF] transition active:scale-95 dark:bg-[#2C2C2E] dark:text-[#0A84FF]"
                 >
                   <Wand2 size={15} />
@@ -518,8 +522,8 @@ export function SyncTab() {
               {busy
                 ? "Připojuji..."
                 : mode === "create"
-                  ? "Vytvořit pokoj a nahrát data"
-                  : "Spárovat a stáhnout data"}
+                  ? "Vytvořit a synchronizovat profil"
+                  : "Připojit a synchronizovat profil"}
             </button>
           </form>
         )}

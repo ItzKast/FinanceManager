@@ -171,12 +171,12 @@ export function generateRoomPairing(): { code: string; pin: string } {
 
 /**
  * Builds a shareable pairing URL so tapping it on iPad/iPhone opens the app
- * with the Room Code and PIN ready to pair.
+ * with the Profile Sync ID and PIN ready to pair.
  */
 export function buildPairingShareUrl(code: string, pin: string): string {
   if (typeof window === "undefined") return "";
   const url = new URL(window.location.origin);
-  url.searchParams.set("room", code.trim().toUpperCase());
+  url.searchParams.set("profile", code.trim().toUpperCase());
   url.searchParams.set("pin", pin.trim());
   return url.toString();
 }

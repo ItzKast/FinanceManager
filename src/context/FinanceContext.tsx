@@ -438,7 +438,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         const roomRow = roomRes.data as DbRoomRow | null;
         if (!roomRow) {
           setSyncStatus("error");
-          setSyncError("Pokoj s tímto kódem a PINem neexistuje.");
+          setSyncError("Profil s tímto ID a PINem neexistuje.");
           return false;
         }
 
@@ -704,9 +704,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       // Fall back to empty state
     }
 
-    // Check if opened via a shared iPhone/iPad pairing link (?room=XXX&pin=YYYY)
+    // Check if opened via a shared iPhone/iPad pairing link (?profile=XXX&pin=YYYY or legacy ?room=...)
     const params = new URLSearchParams(window.location.search);
-    const inviteRoom = params.get("room")?.trim().toUpperCase() ?? "";
+    const inviteRoom = (params.get("profile") ?? params.get("room") ?? "")
+      .trim()
+      .toUpperCase();
     const invitePin = params.get("pin")?.trim() ?? "";
     if (inviteRoom && invitePin.length >= 4) {
       setPendingInvite({ code: inviteRoom, pin: invitePin });
@@ -1306,7 +1308,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           JSON.stringify(newPairing)
         );
         showToast(
-          `Cloudový pokoj ${newPairing.code} vytvořen a synchronizován`,
+          `Profil ${newPairing.code} byl vytvořen a synchronizován`,
           "success"
         );
       }
@@ -1339,7 +1341,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           JSON.stringify(nextPairing)
         );
         setPendingInvite(null);
-        showToast(`Připojeno k pokoji ${nextPairing.code}`, "success");
+        showToast(`Připojeno k profilu ${nextPairing.code}`, "success");
       }
       return ok;
     },
